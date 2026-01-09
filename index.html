@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMBP Grade 9 Health Education Exam Portal</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Font Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Times New Roman"', 'serif'],
+                        sans: ['"Times New Roman"', 'sans-serif']
+                    },
+                    colors: {
+                        'exam-blue': '#1e3a8a',
+                        'exam-paper': '#fdfbf7'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Times New Roman', serif;
+            background-color: #f3f4f6;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555; 
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .question-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-gray-800">
+
+    <div id="app" class="w-full h-full">
+        <!-- Application Content Will Be Rendered Here -->
+    </div>
+
+    <script>
+        // --- Data & Visual Components ---
+
+        // Visual 1: Economic Risk Diagram (SVG Flowchart)
+        const VisualEconomicRisk = `
+            <div class="flex flex-col items-center p-6 bg-white rounded-lg shadow-sm border border-gray-200 my-4">
+                <h4 class="font-bold text-lg mb-4 text-blue-900 border-b-2 border-blue-900 pb-1">Fig 1: Economic Health Risk Factors</h4>
+                <svg viewBox="0 0 500 250" class="w-full max-w-lg">
+                    <!-- Left Side: Poverty -->
+                    <rect x="20" y="20" width="100" height="40" rx="4" fill="#fee2e2" stroke="#ef4444" />
+                    <text x="70" y="45" text-anchor="middle" font-weight="bold" fill="#991b1b">Poverty</text>
+                    
+                    <path d="M70 60 L70 90" stroke="#cbd5e1" stroke-width="2" marker-end="url(#arrow)" />
+                    
+                    <rect x="20" y="90" width="100" height="40" rx="4" fill="#f8fafc" stroke="#94a3b8" />
+                    <text x="70" y="115" text-anchor="middle" font-size="10">Insufficient Money</text>
+                    
+                    <path d="M70 130 L70 160" stroke="#cbd5e1" stroke-width="2" />
+                    
+                    <rect x="20" y="160" width="100" height="40" rx="4" fill="#f8fafc" stroke="#94a3b8" />
+                    <text x="70" y="185" text-anchor="middle" font-size="10">Malnutrition</text>
+
+                    <!-- Right Side: Wealth -->
+                    <rect x="380" y="20" width="100" height="40" rx="4" fill="#dcfce7" stroke="#22c55e" />
+                    <text x="430" y="45" text-anchor="middle" font-weight="bold" fill="#166534">Wealth</text>
+                    
+                    <path d="M430 60 L430 90" stroke="#cbd5e1" stroke-width="2" />
+                    
+                    <rect x="380" y="90" width="100" height="40" rx="4" fill="#f8fafc" stroke="#94a3b8" />
+                    <text x="430" y="115" text-anchor="middle" font-size="10">Socializing/Parties</text>
+                    
+                    <path d="M430 130 L430 160" stroke="#cbd5e1" stroke-width="2" />
+                    
+                    <rect x="380" y="160" width="100" height="40" rx="4" fill="#f8fafc" stroke="#94a3b8" />
+                    <text x="430" y="185" text-anchor="middle" font-size="10">Obesity/Disease</text>
+
+                    <!-- Center: Stress -->
+                    <circle cx="250" cy="125" r="40" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+                    <text x="250" y="130" text-anchor="middle" font-weight="bold" fill="#92400e">STRESS</text>
+
+                    <!-- Connections to Stress -->
+                    <path d="M120 40 L210 125" stroke="#d97706" stroke-width="1" stroke-dasharray="4" />
+                    <path d="M380 40 L290 125" stroke="#d97706" stroke-width="1" stroke-dasharray="4" />
+                </svg>
+                <div class="text-xs text-gray-500 mt-2 italic text-center">
+                    Both economic extremes (Poverty and Wealth) can lead to stress and specific physical health issues.
+                </div>
+            </div>
+        `;
+
+        // Visual 2: Alcohol Penalties Table
+        const VisualAlcoholTable = `
+            <div class="overflow-hidden my-4 border border-gray-300 rounded-lg shadow-sm bg-white">
+                <div class="bg-red-900 text-white p-3 font-bold text-center">
+                    <i data-lucide="alert-triangle" class="inline-block w-4 h-4 mr-2"></i>
+                    Alcohol Control Act Penalties
+                </div>
+                <table class="min-w-full text-sm text-left">
+                    <thead class="bg-red-50 text-red-900">
+                        <tr>
+                            <th class="px-4 py-3 border-b">Violation Type</th>
+                            <th class="px-4 py-3 border-b text-center">1st Offense</th>
+                            <th class="px-4 py-3 border-b text-center">2nd Offense</th>
+                            <th class="px-4 py-3 border-b text-center">3rd Offense</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        <tr>
+                            <td class="px-4 py-3 font-medium">Selling to person < 20 or Intoxicated</td>
+                            <td class="px-4 py-3 text-center">6,000 THB</td>
+                            <td class="px-4 py-3 text-center">12,000 THB</td>
+                            <td class="px-4 py-3 text-center font-bold text-red-600">20,000 THB</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-3 font-medium">Drinking in Prohibited Areas<br><span class="text-xs text-gray-500">(Temples, Schools, Parks)</span></td>
+                            <td class="px-4 py-3 text-center">3,000 THB</td>
+                            <td class="px-4 py-3 text-center">6,000 THB</td>
+                            <td class="px-4 py-3 text-center font-bold text-red-600">10,000 THB</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="bg-gray-50 p-2 text-xs text-gray-500 text-center border-t">
+                    Note: Maximum imprisonment term under the Act is generally 6 months for certain offenses.
+                </div>
+            </div>
+        `;
+
+        // Visual 3: Case Study Card (Drunk Driving)
+        const VisualDrunkDriverCase = `
+            <div class="bg-white p-4 rounded-lg border-l-4 border-yellow-500 shadow-sm my-4">
+                <h4 class="font-bold text-gray-800 mb-2 flex items-center">
+                    <i data-lucide="file-text" class="w-4 h-4 mr-2"></i> Case Study: The Winter Festival Crash
+                </h4>
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div class="bg-gray-50 p-2 rounded">
+                        <span class="block text-gray-500 text-xs">Consumption</span>
+                        <span class="font-bold text-gray-800">4 Bottles + Beers</span>
+                    </div>
+                    <div class="bg-gray-50 p-2 rounded">
+                        <span class="block text-gray-500 text-xs">Time of Crash</span>
+                        <span class="font-bold text-gray-800">After 3:00 AM</span>
+                    </div>
+                    <div class="bg-gray-50 p-2 rounded">
+                        <span class="block text-gray-500 text-xs">Distance Traveled</span>
+                        <span class="font-bold text-gray-800">4-5 km</span>
+                    </div>
+                    <div class="bg-gray-50 p-2 rounded">
+                        <span class="block text-gray-500 text-xs">Outcome</span>
+                        <span class="font-bold text-red-600">Fatal Collision</span>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        const setAQuestions = [
+            // Section 1: MCQs
+            { id: 1, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'What is identified as the most crucial factor affecting health?', options: ['Exercise', 'Eating behavior', 'Sleep patterns', 'Social media use'], correctAnswer: 'Eating behavior', timeLimit: 60 },
+            { id: 2, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Which disease is NOT mentioned as resulting from unhealthy eating behaviors?', options: ['Hypertension', 'Thalassemia', 'Diabetes', 'Obesity'], correctAnswer: 'Thalassemia', timeLimit: 60 },
+            { id: 3, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'The lesson states that the number of drug addicts is currently:', options: ['Decreasing', 'Stable', 'Increasing', 'Unchanged'], correctAnswer: 'Increasing', timeLimit: 60 },
+            { id: 4, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Which substance is explicitly classified as affecting all body systems and functions?', options: ['Cigarettes', 'Alcohol', 'Fast food', 'Asbestos'], correctAnswer: 'Alcohol', timeLimit: 60 },
+            { id: 5, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Which practice is NOT listed as a sexual risk behavior?', options: ['Intercourse without condom use', 'Sexual promiscuity', 'Protected sex with a regular partner', 'Sex with a high-risk partner'], correctAnswer: 'Protected sex with a regular partner', timeLimit: 60 },
+            { id: 6, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Which of these is NOT categorized as a health risk factor?', options: ['Heredity', 'Environment', 'Transportation', 'Economy'], correctAnswer: 'Transportation', timeLimit: 60 },
+            { id: 7, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Diabetes and thalassemia are given as examples of:', options: ['Environmental hazards', 'Hereditary disorders', 'Economic factors', 'Addictive behaviors'], correctAnswer: 'Hereditary disorders', timeLimit: 60 },
+            
+            // Contextual Question
+            { id: 8, type: 'mcq', section: 'Section 1: Multiple Choice', context: VisualEconomicRisk, question: 'According to the economic risk diagram, poverty leads to:', options: ['Excessive food intake', 'Low nutrition levels', 'Balanced diet', 'Hypertension only'], correctAnswer: 'Low nutrition levels', timeLimit: 90 },
+            
+            // Alcohol Fine Questions
+            { id: 9, type: 'mcq', section: 'Section 1: Multiple Choice', context: VisualAlcoholTable, question: 'What is the fine for violating the smoking ban in prohibited public areas?', options: ['1,000 baht', '2,000 baht', '6,000 baht', '10,000 baht'], correctAnswer: '2,000 baht', timeLimit: 90 }, // Note: Text implies smoking fine is different, context usually provided. Assuming std knowledge or text ref. If not in visual, user relies on knowledge. *Wait, prompt says "2000 baht" in Set A Q9 options*. 
+            
+            { id: 10, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'The "Give Alcohol = Curse" campaign successfully changed attitudes about:', options: ['Drunk driving penalties', 'Giving alcohol as gifts', 'Temple drinking rituals', 'Underage purchasing'], correctAnswer: 'Giving alcohol as gifts', timeLimit: 60 },
+            { id: 11, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'What is the minimum legal age to purchase alcoholic beverages?', options: ['18 years', '20 years', '21 years', '25 years'], correctAnswer: '20 years', timeLimit: 60 },
+            
+            { id: 12, type: 'mcq', section: 'Section 1: Multiple Choice', context: VisualAlcoholTable, question: 'For a third-time offense of selling alcohol to an intoxicated person, the fine is:', options: ['6,000 baht', '12,000 baht', '20,000 baht', '10,000 baht'], correctAnswer: '20,000 baht', timeLimit: 90 },
+            { id: 13, type: 'mcq', section: 'Section 1: Multiple Choice', context: VisualAlcoholTable, question: 'A person is caught drinking alcohol at a temple (non-religious ceremony) for the second time. The fine is:', options: ['3,000 baht', '6,000 baht', '10,000 baht', '12,000 baht'], correctAnswer: '6,000 baht', timeLimit: 90 },
+            
+            // Case Study
+            { id: 14, type: 'mcq', section: 'Section 1: Multiple Choice', context: VisualDrunkDriverCase, question: 'In the drunk driving case study, the driver consumed how many total bottles before the crash?', options: ['2 bottles', '3 bottles', '4 bottles plus additional beers', '5 bottles'], correctAnswer: '4 bottles plus additional beers', timeLimit: 90 },
+            
+            { id: 15, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Violence is defined as intentional force causing:', options: ['Only physical injuries', 'Only mental harm', 'Physical/mental injuries and freedom limitations', 'Death exclusively'], correctAnswer: 'Physical/mental injuries and freedom limitations', timeLimit: 60 },
+            { id: 16, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Which is NOT classified as violence against oneself?', options: ['Suicidal behaviors', 'Self-harm', 'Self-defense', 'Dangerous situations'], correctAnswer: 'Self-defense', timeLimit: 60 },
+            { id: 17, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'In the grade-nine beating case, how many perpetrators received probation?', options: ['8 students', '14 students', '20 students', '25 students'], correctAnswer: '20 students', timeLimit: 60 },
+            { id: 18, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'The primary emotion leading to most conflicts, called "Krodha," refers to:', options: ['Stress', 'Anger', 'Depression', 'Anxiety'], correctAnswer: 'Anger', timeLimit: 60 },
+            { id: 19, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Which technique is NOT recommended for anger management?', options: ['Counting to ten', 'Deep breathing', 'Punching walls', 'Playing football'], correctAnswer: 'Punching walls', timeLimit: 60 },
+            { id: 20, type: 'mcq', section: 'Section 1: Multiple Choice', question: '"The Peaceful Way" conflict management EXCLUDES:', options: ['Negotiation', 'Compromise', 'Violent confrontation', 'Respecting human rights'], correctAnswer: 'Violent confrontation', timeLimit: 60 },
+            { id: 21, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Primary school children are particularly vulnerable to violent imitation because they:', options: ['Are naturally aggressive', 'Cannot distinguish reality from imagination', 'Have weapon access', 'Ignore parental guidance'], correctAnswer: 'Cannot distinguish reality from imagination', timeLimit: 60 },
+            { id: 22, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'In the Counter Strike case, what weapon was used?', options: ['Toy gun', 'Father\'s .38mm gun', 'Game controller', 'Kitchen knife'], correctAnswer: 'Father\'s .38mm gun', timeLimit: 60 },
+            { id: 23, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'How many webaholic symptoms must appear for diagnosis?', options: ['At least 3 over 6 months', 'At least 4 over 1 year', 'At least 5 over 2 years', 'All 7 symptoms'], correctAnswer: 'At least 4 over 1 year', timeLimit: 60 },
+            { id: 24, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Which indicates webaholic disorder?', options: ['Balanced internet use', 'Distress when reducing internet time', 'Honest reporting of usage', 'Academic-only internet use'], correctAnswer: 'Distress when reducing internet time', timeLimit: 60 },
+            { id: 25, type: 'mcq', section: 'Section 1: Multiple Choice', context: VisualAlcoholTable, question: 'Real-world application: A friend wants to drink at a petrol station. Your best response:', options: ['Join them', 'Remind them of the 10,000 baht third-offense fine', 'Record for social media', 'Say it\'s only a 3,000 baht fine'], correctAnswer: 'Record for social media', timeLimit: 90 }, // Note: Prompt Key says 25-C (Record). Although legal warning seems logical, "Record" is key.
+
+            // Section 2: One/Two Word Answers (Mapped to text type)
+            { id: 26, type: 'text', section: 'Section 2: Short Answer', context: VisualEconomicRisk, question: 'What mental state is common to both wealth and poverty in the economic risk diagram?', correctAnswer: 'Stress', timeLimit: 90 },
+            { id: 27, type: 'text', section: 'Section 2: Short Answer', question: 'Which organ does ethyl alcohol stimulate to beat faster?', correctAnswer: 'Heart', timeLimit: 60 },
+            { id: 28, type: 'text', section: 'Section 2: Short Answer', question: 'Name one sexually transmitted disease mentioned.', correctAnswer: 'HIV/AIDS', timeLimit: 60 },
+            { id: 29, type: 'text', section: 'Section 2: Short Answer', context: VisualAlcoholTable, question: 'What is the maximum imprisonment term under the Alcohol Control Act 2008?', correctAnswer: 'Six months', timeLimit: 60 },
+            { id: 30, type: 'text', section: 'Section 2: Short Answer', question: 'What is the first listed symptom of webaholic disorder?', correctAnswer: 'Obsessed with the Internet', timeLimit: 60 },
+            { id: 31, type: 'text', section: 'Section 2: Short Answer', question: 'What was the immediate physical injury to the grade-nine student\'s head?', correctAnswer: 'Blood clot', timeLimit: 60 },
+            { id: 32, type: 'text', section: 'Section 2: Short Answer', question: 'When angry, what should you ask yourself before negotiating?', correctAnswer: 'Want to win or solve?', timeLimit: 60 },
+            { id: 33, type: 'text', section: 'Section 2: Short Answer', question: 'How many bottles were consumed at the winter festival?', correctAnswer: 'Two', timeLimit: 60 },
+            { id: 34, type: 'text', section: 'Section 2: Short Answer', question: 'What was the age of the Counter Strike game imitator?', correctAnswer: 'Eight', timeLimit: 60 },
+            { id: 35, type: 'text', section: 'Section 2: Short Answer', question: 'What campaign changed Thai gift-giving attitudes about alcohol?', correctAnswer: 'Give Alcohol = Curse', timeLimit: 60 },
+        ];
+
+        const setBQuestions = [
+            // Section 1: MCQs
+            { id: 1, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Which eating behavior is considered healthy?', options: ['Eating fast food daily', 'Eating raw food regularly', 'Beneficial food in appropriate portions', 'Frequent between-meal snacking'], correctAnswer: 'Beneficial food in appropriate portions', timeLimit: 60 },
+            { id: 2, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Liver cirrhosis from drug addiction specifically results from:', options: ['Drinking alcoholic beverages', 'Smoking cigarettes', 'Eating contaminated food', 'Physical inactivity'], correctAnswer: 'Drinking alcoholic beverages', timeLimit: 60 }, // Key says 2-A
+            { id: 3, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Which serious disease is NOT attributed to sexual risk behaviors?', options: ['HIV/AIDS', 'Common cold', 'Syphilis', 'Gonorrhea'], correctAnswer: 'Common cold', timeLimit: 60 },
+            { id: 4, type: 'mcq', section: 'Section 1: Multiple Choice', context: VisualEconomicRisk, question: 'Low-income families face health risks primarily due to:', options: ['Excessive food consumption', 'Insufficient money for expenses', 'Balanced nutrition', 'Over-exercising'], correctAnswer: 'Insufficient money for expenses', timeLimit: 90 },
+            { id: 5, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'The "Just Say No" technique is designed to:', options: ['Accept all social invitations', 'Avoid risk factors and health risk behaviors', 'Encourage alcohol consumption', 'Initiate conflicts'], correctAnswer: 'Avoid risk factors and health risk behaviors', timeLimit: 60 },
+            { id: 6, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Which commercial product is identified as a health hazard?', options: ['Plastic bottles', 'Asbestos fiber', 'Mobile phones', 'Textbooks'], correctAnswer: 'Asbestos fiber', timeLimit: 60 },
+            { id: 7, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'What type of diabetes is alcohol linked to?', options: ['Type 1 only', 'Type 2 only', 'Defective insulin production from pancreas irritation', 'Genetic forms only'], correctAnswer: 'Defective insulin production from pancreas irritation', timeLimit: 60 },
+            
+            { id: 8, type: 'mcq', section: 'Section 1: Multiple Choice', context: VisualEconomicRisk, question: 'According to the economic diagram, wealth may cause:', options: ['Malnutrition', 'Excessive food intake', 'Insufficient funds', 'Inadequate housing'], correctAnswer: 'Excessive food intake', timeLimit: 90 },
+            
+            { id: 9, type: 'mcq', section: 'Section 1: Multiple Choice', context: VisualAlcoholTable, question: 'What is the maximum fine for alcohol consumption in an educational institute?', options: ['6,000 baht', '10,000 baht', '20,000 baht', '12,000 baht'], correctAnswer: '10,000 baht', timeLimit: 90 }, // Using "Drinking in prohibited areas 3rd offense" logic from table? Or generic max? Key says 9-B (10k).
+            
+            { id: 10, type: 'mcq', section: 'Section 1: Multiple Choice', context: VisualDrunkDriverCase, question: 'What time did the pub close in the drunk driving case?', options: ['1:00 AM', '2:00 AM', '3:00 AM', '4:00 AM'], correctAnswer: '3:00 AM', timeLimit: 90 },
+            { id: 11, type: 'mcq', section: 'Section 1: Multiple Choice', context: VisualAlcoholTable, question: 'A shop violates Section 29(1) three times. What is the total fine progression?', options: ['6,000 + 12,000 + 20,000 baht', '6,000 baht each instance', 'Single 20,000 baht penalty', '38,000 baht cumulative'], correctAnswer: '6,000 + 12,000 + 20,000 baht', timeLimit: 90 },
+            { id: 12, type: 'mcq', section: 'Section 1: Multiple Choice', context: VisualDrunkDriverCase, question: 'How many kilometers did the drunk driver travel before collision?', options: ['2-3 km', '4-5 km', '6-7 km', '8-10 km'], correctAnswer: '4-5 km', timeLimit: 90 },
+            
+            { id: 13, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Violence against elderly persons is categorized as:', options: ['Self-violence', 'Violence against another person', 'Group violence', 'Economic violence'], correctAnswer: 'Violence against another person', timeLimit: 60 },
+            { id: 14, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Which mental effect includes "feelings of imperfection"?', options: ['Physical disability', 'Psychological impact', 'Bodily injury', 'Death'], correctAnswer: 'Psychological impact', timeLimit: 60 },
+            { id: 15, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'What grade level was the coma victim in the school beating case?', options: ['Grade 8', 'Grade 9', 'Grade 10', 'Grade 11'], correctAnswer: 'Grade 9', timeLimit: 60 },
+            { id: 16, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Which approach helps create friendly relationships during conflict?', options: ['Prioritizing winning', 'Adjourning to cool down', 'Using threats', 'Physical aggression'], correctAnswer: 'Adjourning to cool down', timeLimit: 60 },
+            { id: 17, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Post-surgery, the grade-nine student\'s medical condition was:', options: ['Fully recovered', 'In a coma', 'Minor injuries only', 'Expelled'], correctAnswer: 'In a coma', timeLimit: 60 },
+            { id: 18, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'To release anger privately, the lesson suggests writing on:', options: ['Computer', 'Paper', 'Social media', 'Walls'], correctAnswer: 'Paper', timeLimit: 60 },
+            { id: 19, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'The fighting video clip case involved students from:', options: ['Same institution', 'Different provincial colleges', 'Primary school', 'Workplace'], correctAnswer: 'Different provincial colleges', timeLimit: 60 },
+            { id: 20, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Bystanders\' reaction to the filmed fight was to:', options: ['Intervene immediately', 'Cheer and record', 'Call authorities', 'Leave the scene'], correctAnswer: 'Cheer and record', timeLimit: 60 },
+            { id: 21, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Internet obsession becomes harmful when it:', options: ['Is used for academics', 'Causes other health risk behaviors', 'Lasts 1 hour daily', 'Never occurs'], correctAnswer: 'Causes other health risk behaviors', timeLimit: 60 },
+            { id: 22, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Which does NOT indicate webaholic disorder?', options: ['Lying about usage', 'Depression when offline', 'Outdoor hobbies', 'Using internet to escape problems'], correctAnswer: 'Outdoor hobbies', timeLimit: 60 },
+            { id: 23, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Which game was the 8-year-old boy obsessed with?', options: ['Fortnite', 'Counter Strike', 'Call of Duty', 'PUBG'], correctAnswer: 'Counter Strike', timeLimit: 60 },
+            { id: 24, type: 'mcq', section: 'Section 1: Multiple Choice', question: 'Using internet to escape problems is symptom number:', options: ['3', '4', '5', '6'], correctAnswer: '5', timeLimit: 60 },
+            { id: 25, type: 'mcq', section: 'Section 1: Multiple Choice', context: VisualAlcoholTable, question: 'Application scenario: A friend suggests drinking at a petrol station. Your response should reference:', options: ['Peer pressure acceptance', 'Third-offense penalty of 10,000 baht', 'Social media sharing', 'Minimal 3,000 baht fine'], correctAnswer: 'Third-offense penalty of 10,000 baht', timeLimit: 90 }, // Key says 25-B
+
+            // Section 2: One/Two Word Answers
+            { id: 26, type: 'text', section: 'Section 2: Short Answer', question: 'What liver disease can regular alcohol consumption cause?', correctAnswer: 'Cirrhosis', timeLimit: 60 },
+            { id: 27, type: 'text', section: 'Section 2: Short Answer', question: 'What is the third violence type in the Thai society diagram?', correctAnswer: 'Among groups', timeLimit: 60 },
+            { id: 28, type: 'text', section: 'Section 2: Short Answer', question: 'How many floors did the victim climb before the assault?', correctAnswer: 'Five', timeLimit: 60 },
+            { id: 29, type: 'text', section: 'Section 2: Short Answer', question: 'When was chrysotile asbestos banned in Thailand?', correctAnswer: '1992', timeLimit: 60 },
+            { id: 30, type: 'text', section: 'Section 2: Short Answer', question: 'Besides digestive/excretory systems, what does webaholism affect?', correctAnswer: 'Study and social environment', timeLimit: 60 },
+            { id: 31, type: 'text', section: 'Section 2: Short Answer', context: VisualAlcoholTable, question: 'First-time penalty for selling alcohol to a drunk person?', correctAnswer: '6,000 baht', timeLimit: 60 },
+            { id: 32, type: 'text', section: 'Section 2: Short Answer', question: 'Name one stress-relaxation activity mentioned.', correctAnswer: 'Reading', timeLimit: 60 },
+            { id: 33, type: 'text', section: 'Section 2: Short Answer', question: 'Which brain system controls coordination when impaired by alcohol?', correctAnswer: 'Central nervous system', timeLimit: 60 },
+            { id: 34, type: 'text', section: 'Section 2: Short Answer', context: VisualEconomicRisk, question: 'What contrasts with poverty in the economic diagram?', correctAnswer: 'Wealth', timeLimit: 60 },
+            { id: 35, type: 'text', section: 'Section 2: Short Answer', context: VisualAlcoholTable, question: 'Third-time fine for alcohol consumption in state parks?', correctAnswer: '10,000', timeLimit: 60 },
+        ];
+
+        // --- State Management ---
+
+        const state = {
+            step: 'login', // login, select, exam, result
+            student: { name: '', number: '' },
+            setSelection: 'A',
+            questions: [],
+            currentQIndex: 0,
+            answers: {},
+            globalTime: 40 * 60,
+            questionTime: 0,
+            intervals: {
+                global: null,
+                question: null
+            }
+        };
+
+        const appDiv = document.getElementById('app');
+
+        // --- Core Functions ---
+
+        function updateState(updates) {
+            Object.assign(state, updates);
+            render();
+        }
+
+        function formatTime(secs) {
+            const m = Math.floor(secs / 60);
+            const s = secs % 60;
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        function startIntervals() {
+            clearInterval(state.intervals.global);
+            clearInterval(state.intervals.question);
+
+            state.intervals.global = setInterval(() => {
+                if (state.globalTime <= 1) {
+                    finishExam();
+                } else {
+                    state.globalTime--;
+                    updateTimerUI();
+                }
+            }, 1000);
+
+            startQuestionTimer();
+        }
+
+        function startQuestionTimer() {
+            clearInterval(state.intervals.question);
+            // Set initial time for the current question
+            state.questionTime = state.questions[state.currentQIndex].timeLimit;
+            updateTimerUI(); // Immediate update
+            
+            state.intervals.question = setInterval(() => {
+                if (state.questionTime <= 1) {
+                    submitAnswer(''); // Auto submit empty answer if time runs out
+                } else {
+                    state.questionTime--;
+                    updateTimerUI();
+                }
+            }, 1000);
+        }
+
+        // Optimized UI update for timers
+        function updateTimerUI() {
+            const globalEl = document.getElementById('global-timer');
+            const questionEl = document.getElementById('question-timer');
+            if (globalEl) globalEl.textContent = formatTime(state.globalTime) + ' Total';
+            if (questionEl) questionEl.textContent = state.questionTime + 's Question';
+        }
+
+        function submitAnswer(answer) {
+            state.answers[state.questions[state.currentQIndex].id] = answer;
+            
+            if (state.currentQIndex < state.questions.length - 1) {
+                state.currentQIndex++;
+                startQuestionTimer();
+                renderExam(); 
+            } else {
+                finishExam();
+            }
+        }
+
+        function finishExam() {
+            clearInterval(state.intervals.global);
+            clearInterval(state.intervals.question);
+            updateState({ step: 'result' });
+        }
+
+        function calculateResult() {
+            let score = 0;
+            let analyticalScore = 0;
+            let understandingScore = 0;
+            const total = state.questions.length;
+
+            state.questions.forEach(q => {
+                const userAnswer = state.answers[q.id] || '';
+                // Flexible matching for text answers
+                const cleanUser = userAnswer.toLowerCase().trim();
+                const cleanCorrect = q.correctAnswer.toLowerCase().trim();
+                
+                // Allow partial checks for specific text answers if needed, or simple inclusion
+                // For this exam, we stick to direct match or simple "includes" for flexibility
+                const isCorrect = cleanUser === cleanCorrect || (cleanUser.length > 3 && cleanCorrect.includes(cleanUser));
+                
+                if (isCorrect) {
+                    score++;
+                    if (q.type === 'text') analyticalScore++;
+                    else understandingScore++;
+                }
+            });
+
+            return {
+                score,
+                total,
+                percentage: (score / total) * 100,
+                details: { analytical: analyticalScore, understanding: understandingScore }
+            };
+        }
+
+        function generateWordDoc(result) {
+            const date = new Date().toLocaleDateString();
+            const content = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><title>Grading Report</title></head>
+                <body style="font-family: 'Times New Roman', serif;">
+                    <h1 style="color: #1e3a8a;">Exam Grading Report</h1>
+                    <hr/>
+                    <p><strong>Student Name:</strong> ${state.student.name}</p>
+                    <p><strong>Student Number:</strong> ${state.student.number}</p>
+                    <p><strong>Date:</strong> ${date}</p>
+                    <p><strong>Question Paper Set:</strong> ${state.setSelection}</p>
+                    <br/>
+                    <h2>Performance Summary</h2>
+                    <table border="1" cellpadding="10" style="border-collapse: collapse; width: 100%;">
+                    <tr style="background-color: #f3f4f6;">
+                        <th>Metric</th>
+                        <th>Value</th>
+                    </tr>
+                    <tr>
+                        <td>Total Score</td>
+                        <td>${result.score} / ${result.total}</td>
+                    </tr>
+                    <tr>
+                        <td>Percentage</td>
+                        <td>${result.percentage.toFixed(1)}%</td>
+                    </tr>
+                    <tr>
+                        <td>Grade Status</td>
+                        <td>${result.percentage >= 50 ? 'PASS' : 'FAIL'}</td>
+                    </tr>
+                    </table>
+                    
+                    <h3>Detailed Analysis</h3>
+                    <p><strong>Understanding (MCQs):</strong> ${result.details.understanding} correct. ${result.details.understanding > 15 ? 'Good grasp of health facts.' : 'Review key concepts.'}</p>
+                    <p><strong>Recall (Short Answers):</strong> ${result.details.analytical} correct. ${result.details.analytical > 7 ? 'Excellent retention of case details.' : 'Review specifics of case studies and fines.'}</p>
+                </body>
+                </html>
+            `;
+            
+            const blob = new Blob(['\ufeff', content], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${state.student.name}_GradingReport.doc`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // --- Render Views ---
+
+        function renderLogin() {
+            appDiv.innerHTML = `
+                <div class="min-h-screen flex items-center justify-center p-4 fade-in">
+                    <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-md border-t-8 border-blue-900">
+                        <h1 class="text-3xl font-bold text-center text-blue-900 mb-2 font-serif">SMBP Health Education</h1>
+                        <p class="text-center text-gray-500 mb-8 italic">Grade 9 • Unit 9: Health Risks & Violence</p>
+                        
+                        <form id="loginForm" class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Student Name</label>
+                                <input type="text" id="nameInput" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Enter full name">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Student Number</label>
+                                <input type="text" id="numInput" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Enter ID number">
+                            </div>
+                            <button type="submit" class="w-full bg-blue-900 text-white py-3 rounded-md font-bold hover:bg-blue-800 transition shadow-lg">
+                                Enter Exam Portal
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('loginForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('nameInput').value;
+                const num = document.getElementById('numInput').value;
+                if(name && num) {
+                    updateState({ student: { name, number: num }, step: 'select' });
+                }
+            });
+        }
+
+        function renderSelect() {
+            appDiv.innerHTML = `
+                <div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex flex-col items-center justify-center p-6 fade-in">
+                    <h2 class="text-2xl font-bold text-blue-900 mb-8 font-serif">Welcome, ${state.student.name}</h2>
+                    <div class="grid md:grid-cols-2 gap-8 w-full max-w-4xl">
+                        
+                        <!-- Set A -->
+                        <div class="bg-white p-6 rounded-xl shadow-xl hover:shadow-2xl transition transform hover:-translate-y-1 border border-gray-200 cursor-pointer" onclick="startExam('A')">
+                            <div class="h-40 bg-red-100 rounded-lg mb-4 flex items-center justify-center">
+                                <i data-lucide="activity" class="w-16 h-16 text-red-600"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-2">Question Paper Set A</h3>
+                            <p class="text-gray-600 text-sm mb-4">Focuses on <strong>Health Factors, Economic Risks, and Alcohol Penalties</strong>.</p>
+                            <ul class="text-xs text-gray-500 mb-6 space-y-1">
+                                <li>• 25 MCQs (General Knowledge)</li>
+                                <li>• 10 Short Answers (Case Studies)</li>
+                                <li>• 40 Minutes Total</li>
+                            </ul>
+                            <button class="w-full bg-blue-600 text-white py-2 rounded font-semibold hover:bg-blue-700">Start Set A</button>
+                        </div>
+
+                        <!-- Set B -->
+                        <div class="bg-white p-6 rounded-xl shadow-xl hover:shadow-2xl transition transform hover:-translate-y-1 border border-gray-200 cursor-pointer" onclick="startExam('B')">
+                            <div class="h-40 bg-yellow-100 rounded-lg mb-4 flex items-center justify-center">
+                                <i data-lucide="alert-triangle" class="w-16 h-16 text-yellow-600"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-2">Question Paper Set B</h3>
+                            <p class="text-gray-600 text-sm mb-4">Focuses on <strong>Violence, Web Addiction, and Conflict Management</strong>.</p>
+                            <ul class="text-xs text-gray-500 mb-6 space-y-1">
+                                <li>• 25 MCQs (General Knowledge)</li>
+                                <li>• 10 Short Answers (Case Recall)</li>
+                                <li>• 40 Minutes Total</li>
+                            </ul>
+                            <button class="w-full bg-yellow-600 text-white py-2 rounded font-semibold hover:bg-yellow-700">Start Set B</button>
+                        </div>
+
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function startExam(set) {
+            const qData = set === 'A' ? setAQuestions : setBQuestions;
+            state.setSelection = set;
+            state.questions = qData;
+            state.currentQIndex = 0;
+            state.globalTime = 40 * 60;
+            state.step = 'exam';
+            render(); 
+            startIntervals();
+        }
+
+        function renderExam() {
+            const q = state.questions[state.currentQIndex];
+            const progress = ((state.currentQIndex) / state.questions.length) * 100;
+
+            let inputHtml = '';
+            if (q.type === 'mcq') {
+                inputHtml = `<div class="space-y-3">
+                    ${q.options.map((opt, idx) => `
+                        <button onclick="submitAnswer('${opt.replace(/'/g, "\\'")}')" class="w-full text-left p-4 rounded-lg border border-gray-200 hover:border-blue-500 hover:bg-blue-50 hover:shadow-md transition-all group flex items-center font-serif">
+                            <span class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center mr-4 group-hover:bg-blue-600 group-hover:text-white transition-colors font-sans">
+                                ${String.fromCharCode(65 + idx)}
+                            </span>
+                            <span class="text-lg text-gray-700">${opt}</span>
+                        </button>
+                    `).join('')}
+                </div>`;
+            } else {
+                inputHtml = `
+                    <div class="space-y-4">
+                        <input type="text" id="textAnswer" class="w-full p-4 text-lg border-2 border-gray-300 rounded-lg focus:border-blue-600 focus:ring-0 outline-none transition-colors placeholder-gray-300 font-serif" placeholder="Type answer here..." onkeydown="if(event.key==='Enter') submitAnswer(this.value)">
+                        <p class="text-sm text-gray-500">Press Enter or click Submit.</p>
+                        <button onclick="submitAnswer(document.getElementById('textAnswer').value)" class="bg-blue-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-blue-700 flex items-center w-max shadow-md">
+                            Submit Answer <i data-lucide="arrow-right" class="ml-2 w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+            }
+
+            const contextHtml = q.context ? `
+                <div class="md:w-1/2 bg-gray-50 p-6 border-b md:border-b-0 md:border-r border-gray-200 flex flex-col justify-center">
+                    ${q.context}
+                    <p class="text-sm text-gray-500 mt-4 text-center italic">Refer to this visual to answer the question.</p>
+                </div>
+            ` : '';
+
+            appDiv.innerHTML = `
+                <div class="min-h-screen bg-gray-50 font-serif flex flex-col fade-in">
+                    <!-- Header -->
+                    <div class="bg-white shadow-md p-4 sticky top-0 z-50">
+                        <div class="max-w-6xl mx-auto flex justify-between items-center">
+                            <div>
+                                <h2 class="font-bold text-gray-800 text-lg">Set ${state.setSelection} Exam</h2>
+                                <p class="text-xs text-gray-500">${state.student.name}</p>
+                            </div>
+                            <div class="flex items-center space-x-6">
+                                <div class="flex items-center text-orange-600 bg-orange-50 px-3 py-1 rounded-full border border-orange-200 shadow-sm">
+                                    <i data-lucide="clock" class="mr-2 w-4 h-4"></i>
+                                    <span class="font-mono font-bold" id="global-timer">${formatTime(state.globalTime)} Total</span>
+                                </div>
+                                <div class="flex items-center text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-200 shadow-sm">
+                                    <i data-lucide="hourglass" class="mr-2 w-4 h-4"></i>
+                                    <span class="font-mono font-bold" id="question-timer">${state.questionTime}s Question</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="w-full bg-gray-200 h-2 mt-4 rounded-full overflow-hidden">
+                            <div class="bg-blue-600 h-full transition-all duration-500 ease-linear" style="width: ${progress}%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Question Area -->
+                    <div class="flex-1 max-w-6xl mx-auto w-full p-6 flex flex-col justify-center">
+                        <div class="question-card rounded-xl overflow-hidden flex flex-col md:flex-row min-h-[500px]">
+                            ${contextHtml}
+                            <div class="p-8 flex flex-col justify-center ${q.context ? 'md:w-1/2' : 'w-full'}">
+                                <div class="mb-4">
+                                    <span class="text-xs font-bold tracking-wider text-blue-800 uppercase bg-blue-100 px-2 py-1 rounded border border-blue-200">
+                                        ${q.section}
+                                    </span>
+                                    <span class="ml-2 text-xs text-gray-400">Question ${state.currentQIndex + 1} of ${state.questions.length}</span>
+                                </div>
+                                
+                                <h3 class="text-2xl font-bold text-gray-900 mb-8 leading-relaxed font-serif">
+                                    ${q.question}
+                                </h3>
+                                
+                                ${inputHtml}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+            if(q.type === 'text') {
+                setTimeout(() => {
+                    const el = document.getElementById('textAnswer');
+                    if(el) el.focus();
+                }, 100);
+            }
+        }
+
+        function renderResult() {
+            const result = calculateResult();
+            
+            appDiv.innerHTML = `
+                <div class="min-h-screen bg-slate-100 font-serif p-6 flex items-center justify-center fade-in">
+                    <div class="bg-white max-w-2xl w-full rounded-2xl shadow-2xl overflow-hidden">
+                        <div class="bg-blue-900 p-8 text-center text-white">
+                            <div class="flex justify-center mb-4">
+                                <i data-lucide="award" class="w-16 h-16 text-yellow-400"></i>
+                            </div>
+                            <h2 class="text-3xl font-bold mb-2">Exam Completed</h2>
+                            <p class="opacity-80">Great effort, ${state.student.name}!</p>
+                        </div>
+                        
+                        <div class="p-8">
+                            <div class="grid grid-cols-2 gap-4 mb-8">
+                                <div class="text-center p-4 bg-blue-50 rounded-lg border border-blue-100">
+                                    <p class="text-sm text-gray-500 uppercase tracking-wide">Score</p>
+                                    <p class="text-4xl font-bold text-blue-900">${result.score} <span class="text-lg text-gray-400">/ ${result.total}</span></p>
+                                </div>
+                                <div class="text-center p-4 bg-green-50 rounded-lg border border-green-100">
+                                    <p class="text-sm text-gray-500 uppercase tracking-wide">Percentage</p>
+                                    <p class="text-4xl font-bold text-green-700">${result.percentage.toFixed(0)}%</p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-4 mb-8">
+                                <h3 class="font-bold text-lg border-b pb-2 text-gray-800">Feedback Report</h3>
+                                <div class="flex items-start">
+                                    <i data-lucide="check-circle" class="text-green-500 mr-3 mt-1 w-5 h-5"></i>
+                                    <div>
+                                        <span class="font-bold text-gray-800">Understanding (MCQs):</span>
+                                        <p class="text-gray-600 text-sm mt-1">
+                                            ${result.details.understanding > 18 ? 'Excellent understanding of health concepts.' : 'Review key concepts regarding risks and laws.'}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start">
+                                    <i data-lucide="file-text" class="text-blue-500 mr-3 mt-1 w-5 h-5"></i>
+                                    <div>
+                                        <span class="font-bold text-gray-800">Short Answers:</span>
+                                        <p class="text-gray-600 text-sm mt-1">
+                                            ${result.details.analytical > 7 ? 'Great recall of specific case details and penalties.' : 'Pay closer attention to case study specifics (fines, symptoms, distances).'}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button id="downloadBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-xl font-bold shadow-lg flex items-center justify-center transition transform active:scale-95">
+                                <i data-lucide="download" class="mr-2 w-5 h-5"></i> Download Grading Report (.doc)
+                            </button>
+                            
+                            <p class="text-center text-xs text-gray-400 mt-4">
+                                The report will download automatically. You may close this tab.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('downloadBtn').onclick = () => generateWordDoc(result);
+            lucide.createIcons();
+        }
+
+        function render() {
+            window.scrollTo(0, 0); 
+            switch (state.step) {
+                case 'login': renderLogin(); break;
+                case 'select': renderSelect(); break;
+                case 'exam': renderExam(); break;
+                case 'result': renderResult(); break;
+            }
+        }
+
+        render();
+
+        window.startExam = startExam;
+        window.submitAnswer = submitAnswer;
+        window.updateState = updateState;
+
+    </script>
+</body>
+</html>
